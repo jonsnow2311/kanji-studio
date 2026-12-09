@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.kanji-grid {
+  background-image:
+    linear-gradient(to right, rgba(225, 29, 72, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(225, 29, 72, 0.14) 1px, transparent 1px);
+  background-size: 50% 50%;
+}
