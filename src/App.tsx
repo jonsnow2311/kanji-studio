@@ -9,6 +9,7 @@ import {
   Lock,
   Play,
   Settings,
+  Shuffle,
   Sparkles,
   Trash2,
   Upload,
@@ -28,8 +29,9 @@ import {
   speakJapanese
 } from './utils/srs';
 import { DrawingCanvas } from './components/DrawingCanvas';
+import { RandomizerPractice } from './components/RandomizerPractice';
 
-type ViewScreen = 'home' | 'test' | 'learn' | 'settings';
+type ViewScreen = 'home' | 'test' | 'learn' | 'randomizer' | 'settings';
 
 const TRACK_META: Record<
   ScriptTrack,
@@ -48,9 +50,9 @@ const TRACK_META: Record<
     accent: 'indigo'
   },
   kanji: {
-    title: 'Kanji (JLPT N5)',
+    title: 'Kanji (N5 & N4)',
     jpLabel: '漢字',
-    subtitle: 'Core Radicals + On/Kun Readings + Dakuten/Rendaku + Compounds',
+    subtitle: 'JLPT N5 & N4 Marked • On/Kun Readings + Dakuten/Rendaku + Compounds',
     accent: 'emerald'
   }
 };
@@ -67,6 +69,7 @@ export default function App() {
   const [learnBatch, setLearnBatch] = useState<CharacterItem[]>([]);
   const [learnIdx, setLearnIdx] = useState(0);
   const [showGhost, setShowGhost] = useState(state.settings.showGhostTraceDefault);
+  const [kanjiFilter, setKanjiFilter] = useState<'ALL' | 'N5' | 'N4'>('ALL');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -283,7 +286,18 @@ export default function App() {
           </button>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+            <button
+              onClick={() => setScreen(screen === 'randomizer' ? 'home' : 'randomizer')}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                screen === 'randomizer'
+                  ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
+                  : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+              }`}
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              <span>Randomizer Drill</span>
+            </button>
+            <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
               <Flame className="h-3.5 w-3.5 fill-amber-500 text-amber-600" />
               <span>{state.streak}d streak</span>
             </div>
@@ -480,7 +494,7 @@ export default function App() {
 
             {/* Learned & Scheduled SRS Deck Preview */}
             <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
                   <h3 className="text-base font-bold text-stone-900">
                     Your Anki SRS Schedule ({TRACK_META[activeTrack].title})
@@ -489,10 +503,32 @@ export default function App() {
                     Tap any character to hear pronunciation. Newly learned cards appear here with their next test date.
                   </p>
                 </div>
+
+                {activeTrack === 'kanji' && (
+                  <div className="flex items-center gap-1.5 rounded-xl bg-stone-100 p-1">
+                    {(['ALL', 'N5', 'N4'] as const).map((lvl) => (
+                      <button
+                        key={lvl}
+                        onClick={() => setKanjiFilter(lvl)}
+                        className={`rounded-lg px-3 py-1 text-xs font-bold transition ${
+                          kanjiFilter === lvl
+                            ? 'bg-stone-900 text-white shadow-xs'
+                            : 'text-stone-600 hover:text-stone-900'
+                        }`}
+                      >
+                        {lvl === 'ALL' ? 'All N5–N4' : `JLPT ${lvl}`}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5">
-                {CURRICULUM.filter((c) => c.track === activeTrack).map((item) => {
+                {CURRICULUM.filter(
+                  (c) =>
+                    c.track === activeTrack &&
+                    (activeTrack !== 'kanji' || kanjiFilter === 'ALL' || c.jlptLevel === kanjiFilter)
+                ).map((item) => {
                   const prog = state.progress[item.id];
                   const today = getTodayStr();
                   const isDue = prog && prog.dueDate <= today;
@@ -508,8 +544,19 @@ export default function App() {
                           : 'border-stone-200 bg-stone-50/50 opacity-60'
                       }`}
                     >
+                      {item.jlptLevel && (
+                        <span
+                          className={`mb-0.5 rounded px-1.5 py-0.2 text-[9px] font-extrabold ${
+                            item.jlptLevel === 'N5'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-indigo-100 text-indigo-800'
+                          }`}
+                        >
+                          {item.jlptLevel}
+                        </span>
+                      )}
                       <span className="font-jp text-2xl font-bold text-stone-900">{item.char}</span>
-                      <span className="text-[11px] font-semibold text-stone-600">{item.romaji}</span>
+                      <span className="text-[11px] font-semibold text-stone-600 line-clamp-1">{item.meaning || item.romaji}</span>
                       <span className="mt-1 text-[10px] font-mono text-stone-500">
                         {isDue ? 'DUE NOW' : prog ? `${prog.interval}d` : 'New'}
                       </span>
@@ -541,9 +588,22 @@ export default function App() {
               {/* Left Prompt */}
               <div className="flex flex-col justify-between space-y-5">
                 <div>
-                  <span className="rounded-lg bg-stone-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-stone-600">
-                    {TRACK_META[reviewQueue[0].track].title}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-lg bg-stone-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-stone-600">
+                      {TRACK_META[reviewQueue[0].track].title}
+                    </span>
+                    {reviewQueue[0].jlptLevel && (
+                      <span
+                        className={`rounded-lg px-2.5 py-1 text-xs font-extrabold tracking-wide ${
+                          reviewQueue[0].jlptLevel === 'N5'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-indigo-100 text-indigo-800'
+                        }`}
+                      >
+                        JLPT {reviewQueue[0].jlptLevel}
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-4 text-xs font-semibold uppercase tracking-wider text-stone-400">
                     Write the character for:
                   </div>
@@ -717,8 +777,19 @@ export default function App() {
                               Meaning: {current.meaning}
                             </div>
                           )}
-                          <div className="mt-1 text-xs text-stone-500">
-                            {TRACK_META[current.track].title} • {current.strokes} strokes
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
+                            <span>{TRACK_META[current.track].title} • {current.strokes} strokes</span>
+                            {current.jlptLevel && (
+                              <span
+                                className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold ${
+                                  current.jlptLevel === 'N5'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-indigo-100 text-indigo-800'
+                                }`}
+                              >
+                                JLPT {current.jlptLevel}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -837,6 +908,11 @@ export default function App() {
               );
             })()}
           </div>
+        )}
+
+        {/* ==================== 3.5 UNLIMITED RANDOMIZER PRACTICE ==================== */}
+        {screen === 'randomizer' && (
+          <RandomizerPractice onBack={() => setScreen('home')} />
         )}
 
         {/* ==================== 4. RULES & BACKUP SETTINGS ==================== */}
