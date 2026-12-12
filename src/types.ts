@@ -1,6 +1,8 @@
 export type ScriptTrack = 'hiragana' | 'katakana' | 'kanji';
 
-export type SubCategory = 'basic' | 'dakuten' | 'handakuten' | 'small' | 'long' | 'kanji_n5';
+export type SubCategory = 'basic' | 'dakuten' | 'handakuten' | 'small' | 'long' | 'kanji_n5' | 'kanji_n4';
+
+export type JLPTLevel = 'N5' | 'N4';
 
 export interface RelatedWord {
   jp: string;
@@ -23,6 +25,7 @@ export interface CharacterItem {
   id: string;
   track: ScriptTrack;
   category: SubCategory;
+  jlptLevel?: JLPTLevel;
   char: string;
   romaji: string;
   meaning?: string; // primarily for Kanji
