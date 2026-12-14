@@ -37,7 +37,7 @@ export interface GenkiDrillItem {
   acceptableAnswers: string[]; // Kana or English equivalents for auto-grading
   choices?: string[];          // For grammar_choice / multiple choice
   explanation: string;
-  tags: ('greeting' | 'number' | 'time' | 'age' | 'grammar' | 'vocab' | 'katakana' | 'hiragana')[];
+  tags: ('greeting' | 'number' | 'time' | 'age' | 'grammar' | 'vocab' | 'katakana' | 'hiragana' | 'reading' | 'writing')[];
 }
 
 export interface GenkiDayModule {
