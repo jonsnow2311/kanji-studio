@@ -927,6 +927,10 @@ export default function App() {
           <RandomizerPractice onBack={() => setScreen('home')} />
         )}
 
+        {screen === 'genki' && (
+  <GenkiStudio onBackToDashboard={() => setScreen('home')} />
+)}
+
         {/* ==================== 4. RULES & BACKUP SETTINGS ==================== */}
         {screen === 'settings' && (
           <div className="mx-auto max-w-2xl space-y-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
