@@ -30,8 +30,9 @@ import {
 } from './utils/srs';
 import { DrawingCanvas } from './components/DrawingCanvas';
 import { RandomizerPractice } from './components/RandomizerPractice';
+import { GenkiStudio } from './components/GenkiStudio';
 
-type ViewScreen = 'home' | 'test' | 'learn' | 'randomizer' | 'settings';
+type ViewScreen = 'home' | 'test' | 'learn' | 'randomizer' | 'genki' | 'settings';
 
 const TRACK_META: Record<
   ScriptTrack,
@@ -312,6 +313,17 @@ export default function App() {
               <Settings className="h-4 w-4" />
               <span className="hidden sm:inline">Rules & Backup</span>
             </button>
+            <button
+  onClick={() => setScreen(screen === 'genki' ? 'home' : 'genki')}
+  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+    screen === 'genki'
+      ? 'border-emerald-700 bg-emerald-700 text-white shadow-xs'
+      : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+  }`}
+>
+  <BookOpen className="h-3.5 w-3.5" />
+  <span>Genki Ch 1–2</span>
+</button>
           </div>
         </div>
       </header>
