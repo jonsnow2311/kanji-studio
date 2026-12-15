@@ -34,7 +34,7 @@ export const CH2_TOPICS: GenkiTopicModule[] = [
     examples: [
       { kana: 'これは わたしの かさです。', romaji: 'Kore wa watashi no kasa desu.', english: 'This is my umbrella.' },
       { kana: 'あの とけいは いくらですか。', romaji: 'Ano tokei wa ikura desu ka.', english: 'How much is that watch over there?' },
-      { kana: 'たけしさんの かばんは どれですか。', romaji: 'Takeshi-san no kaban wa dore desu ka.', english: 'Which one is Takeshi's bag?' },
+      { kana: 'たけしさんの かばんは どれですか。', romaji: 'Takeshi-san no kaban wa dore desu ka.', english: 'Which one is Takeshi\'s bag?' },
     ],
     vocabList: [
       { kana: 'これ', romaji: 'kore', english: 'this one' },
@@ -206,8 +206,8 @@ export const CH2_TOPICS: GenkiTopicModule[] = [
     explanation:
       'Chapter 2 introduces Katakana for foreign loanwords alongside restaurant/shopping phrases and the conversational endings ～ね and ～よ.',
     keyRules: [
-      '～ね ("right? / isn't it?"): Seeks agreement or confirmation from the listener.',
-      '～よ ("you know! / I tell you!"): Gives new information the listener doesn't know, or gently corrects them.',
+      '～ね ("right? / isn\'t it?"): Seeks agreement or confirmation from the listener.',
+      '～よ ("you know! / I tell you!"): Gives new information the listener doesn\'t know, or gently corrects them.',
       '～を ください ("Please give me ~"): Object marker を is written wo, pronounced "o".',
       'Katakana Long Vowels: Always use a dash ー (e.g., コーヒー, ノート, ジーンズ, メニュー), NEVER extra vowels.',
       'Katakana Extended Combos: Modern foreign sounds combine big letters with small ァ/ィ/ゥ/ェ/ォ (e.g., ティ = ti, ディ = di, ファ/フィ/フェ/フォ = fa/fi/fe/fo, ウェ/ウォ = we/wo).',
@@ -216,8 +216,8 @@ export const CH2_TOPICS: GenkiTopicModule[] = [
     hindiParallel:
       '～ね is exactly like Hindi "...है ना?" (seeking agreement). ～よ is like "...है भाई / बता रहा हूँ" (giving new info).',
     examples: [
-      { kana: 'この とんかつは おいしいですね。', romaji: 'Kono tonkatsu wa oishii desu ne.', english: 'This pork cutlet is delicious, isn't it?' },
-      { kana: 'トイレは あそこですよ。', romaji: 'Toire wa asoko desu yo.', english: 'The restroom is over there (in case you didn't know).' },
+      { kana: 'この とんかつは おいしいですね。', romaji: 'Kono tonkatsu wa oishii desu ne.', english: 'This pork cutlet is delicious, isn\'t it?' },
+      { kana: 'トイレは あそこですよ。', romaji: 'Toire wa asoko desu yo.', english: 'The restroom is over there (in case you didn\'t know).' },
       { kana: 'この コーヒーを ください。', romaji: 'Kono kōhī o kudasai.', english: 'Please give me this coffee.' },
     ],
     vocabList: [
@@ -250,7 +250,7 @@ export const CH2_TOPICS: GenkiTopicModule[] = [
       ],
     },
     inlineDrills: [
-      { id: 'c2t4-1', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'grammar_choice', prompt: 'Your friend doesn't know where the library is. You tell them: としょかんは あそこです ___ 。', targetKana: 'よ', targetRomaji: 'yo', acceptableAnswers: ['よ'], choices: ['よ', 'ね', 'か', 'も'], explanation: 'Use よ when giving new info the listener doesn't know.', tags: ['grammar'] },
+      { id: 'c2t4-1', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'grammar_choice', prompt: 'Your friend doesn\'t know where the library is. You tell them: としょかんは あそこです ___ 。', targetKana: 'よ', targetRomaji: 'yo', acceptableAnswers: ['よ'], choices: ['よ', 'ね', 'か', 'も'], explanation: 'Use よ when giving new info the listener doesn\'t know.', tags: ['grammar'] },
       { id: 'c2t4-2', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'grammar_choice', prompt: 'You both agree the fish is delicious: おいしいです ___ 。', targetKana: 'ね', targetRomaji: 'ne', acceptableAnswers: ['ね'], choices: ['ね', 'よ', 'か', 'の'], explanation: 'Use ね to seek shared confirmation.', tags: ['grammar'] },
       { id: 'c2t4-3', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'reading', prompt: 'Read & translate: いらっしゃいませ', targetKana: 'いらっしゃいませ', targetRomaji: 'irasshaimase', acceptableAnswers: ['welcome', 'welcome to our store'], explanation: 'Shop/restaurant greeting.', tags: ['vocab'] },
       { id: 'c2t4-4', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'reading', prompt: 'Read & translate: ジーンズ', targetKana: 'ジーンズ', targetRomaji: 'jīnzu', acceptableAnswers: ['jeans'], explanation: 'Katakana loanword for jeans.', tags: ['katakana'] },
@@ -259,7 +259,7 @@ export const CH2_TOPICS: GenkiTopicModule[] = [
       { id: 'c2t4-7', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'writing', prompt: 'Write in Hiragana: "black tea"', targetKana: 'こうちゃ', targetRomaji: 'kōcha', acceptableAnswers: ['こうちゃ'], explanation: 'こうちゃ is written in Hiragana.', tags: ['writing'] },
       { id: 'c2t4-8', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'writing', prompt: 'Write in Hiragana: "water"', targetKana: 'みず', targetRomaji: 'mizu', acceptableAnswers: ['みず'], explanation: 'みず = water.', tags: ['writing'] },
       { id: 'c2t4-9', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'translation', prompt: 'Translate: "Please give me that menu."', targetKana: 'そのメニューをください', targetRomaji: 'Sono menyū o kudasai.', acceptableAnswers: ['そのメニューをください', 'そのメニューをください。'], explanation: 'その メニュー + を + ください.', tags: ['translation'] },
-      { id: 'c2t4-10', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'translation', prompt: 'Translate: "This vegetable is delicious, isn't it?"', targetKana: 'このやさいはおいしいですね', targetRomaji: 'Kono yasai wa oishii desu ne.', acceptableAnswers: ['このやさいはおいしいですね', 'このやさいはおいしいですね。'], explanation: 'この やさい + は + おいしいですね.', tags: ['translation'] },
+      { id: 'c2t4-10', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'translation', prompt: 'Translate: "This vegetable is delicious, isn\'t it?"', targetKana: 'このやさいはおいしいですね', targetRomaji: 'Kono yasai wa oishii desu ne.', acceptableAnswers: ['このやさいはおいしいですね', 'このやさいはおいしいですね。'], explanation: 'この やさい + は + おいしいですね.', tags: ['translation'] },
     ],
   },
 ];
@@ -267,7 +267,7 @@ export const CH2_TOPICS: GenkiTopicModule[] = [
 export const CH2_EXTENSIVE_TEST: GenkiDrillItem[] = [
   { id: 'ch2-ex-1', chapter: 'ch2', topicId: 'ch2-t1-demonstratives', mode: 'grammar_choice', prompt: 'An item is near the listener. Which word means "that (near you)"?', targetKana: 'それ', targetRomaji: 'sore', acceptableAnswers: ['それ'], choices: ['それ', 'これ', 'あれ', 'どれ'], explanation: 'それ refers to items closer to the listener.', tags: ['grammar'] },
   { id: 'ch2-ex-2', chapter: 'ch2', topicId: 'ch2-t1-demonstratives', mode: 'grammar_choice', prompt: 'Fill in: ___ じしょは いくらですか。 (How much is this dictionary?)', targetKana: 'この', targetRomaji: 'kono', acceptableAnswers: ['この'], choices: ['この', 'これ', 'ここ', 'どの'], explanation: 'この precedes a noun.', tags: ['grammar'] },
-  { id: 'ch2-ex-3', chapter: 'ch2', topicId: 'ch2-t1-demonstratives', mode: 'translation', prompt: 'Translate: "Which umbrella is Mary's umbrella?"', targetKana: 'メアリーさんのかさはどのかさですか', targetRomaji: 'Mearī-san no kasa wa dono kasa desu ka.', acceptableAnswers: ['メアリーさんのかさはどのかさですか', 'メアリーさんのかさはどのかさですか。'], explanation: 'どの + noun asks "which [noun]?".', tags: ['translation'] },
+  { id: 'ch2-ex-3', chapter: 'ch2', topicId: 'ch2-t1-demonstratives', mode: 'translation', prompt: 'Translate: "Which umbrella is Mary\'s umbrella?"', targetKana: 'メアリーさんのかさはどのかさですか', targetRomaji: 'Mearī-san no kasa wa dono kasa desu ka.', acceptableAnswers: ['メアリーさんのかさはどのかさですか', 'メアリーさんのかさはどのかさですか。'], explanation: 'どの + noun asks "which [noun]?".', tags: ['translation'] },
   { id: 'ch2-ex-4', chapter: 'ch2', topicId: 'ch2-t2-bignumbers', mode: 'writing', prompt: 'Write in Hiragana: 300', targetKana: 'さんびゃく', targetRomaji: 'sanbyaku', acceptableAnswers: ['さんびゃく'], explanation: '300 = さんびゃく.', tags: ['number'] },
   { id: 'ch2-ex-5', chapter: 'ch2', topicId: 'ch2-t2-bignumbers', mode: 'writing', prompt: 'Write in Hiragana: 600', targetKana: 'ろっぴゃく', targetRomaji: 'roppyaku', acceptableAnswers: ['ろっぴゃく'], explanation: '600 = ろっぴゃく.', tags: ['number'] },
   { id: 'ch2-ex-6', chapter: 'ch2', topicId: 'ch2-t2-bignumbers', mode: 'writing', prompt: 'Write in Hiragana: 8,000', targetKana: 'はっせん', targetRomaji: 'hassen', acceptableAnswers: ['はっせん'], explanation: '8,000 = はっせん.', tags: ['number'] },
@@ -284,5 +284,5 @@ export const CH2_EXTENSIVE_TEST: GenkiDrillItem[] = [
   { id: 'ch2-ex-17', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'translation', prompt: 'Mixed Ch 1+2: "Is that watch over there 25,300 yen?"', targetKana: 'あのとけいはにまんごせんさんびゃくえんですか', targetRomaji: 'Ano tokei wa niman gosen sanbyaku-en desu ka.', acceptableAnswers: ['あのとけいはにまんごせんさんびゃくえんですか', 'あのとけいはにまんごせんさんびゃくえんですか。'], explanation: '20,000 + 5,000 + 300.', tags: ['translation'] },
   { id: 'ch2-ex-18', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'translation', prompt: 'Mixed Ch 1+2: "This is also a history book, right?"', targetKana: 'これもれきしのほんですね', targetRomaji: 'Kore mo rekishi no hon desu ne.', acceptableAnswers: ['これもれきしのほんですね', 'これもれきしのほんですね。'], explanation: 'これ + も + れきしの ほん + ですね.', tags: ['translation'] },
   { id: 'ch2-ex-19', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'translation', prompt: 'Mixed Ch 1+2: "Whose Japanese dictionary is this?"', targetKana: 'これはだれのにほんごのじしょですか', targetRomaji: 'Kore wa dare no nihongo no jisho desu ka.', acceptableAnswers: ['これはだれのにほんごのじしょですか', 'これはだれのにほんごのじしょですか。'], explanation: 'だれの + にほんごの + じしょ.', tags: ['translation'] },
-  { id: 'ch2-ex-20', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'reading', prompt: 'Read & translate: それは せんせいの ぼうしじゃないです。', targetKana: 'それは せんせいの ぼうしじゃないです。', targetRomaji: 'Sore wa sensei no bōshi ja nai desu.', acceptableAnswers: ["that is not the teacher's hat", "that is not teacher's hat", "that is not the teacher's cap"], explanation: 'せんせいの ぼうし + じゃないです.', tags: ['reading'] },
+  { id: 'ch2-ex-20', chapter: 'ch2', topicId: 'ch2-t4-ne-yo-katakana-food', mode: 'reading', prompt: 'Read & translate: それは せんせいの ぼうしじゃないです。', targetKana: 'それは せんせいの ぼうしじゃないです。', targetRomaji: 'Sore wa sensei no bōshi ja nai desu.', acceptableAnswers: ["that is not the teacher\'s hat", "that is not teacher\'s hat", "that is not the teacher\'s cap"], explanation: 'せんせいの ぼうし + じゃないです.', tags: ['reading'] },
 ];

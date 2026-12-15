@@ -13,8 +13,8 @@ export const CH1_TOPICS: GenkiTopicModule[] = [
     keyRules: [
       'おはようございます (ohayō gozaimasu) is polite morning greeting (until ~10:30 AM); drop ございます with close friends/family.',
       'こんにちは (konnichiwa) and こんばんは (konbanwa) both end with the hiragana は (ha), pronounced "wa".',
-      'すみません (sumimasen) covers "Excuse me" (getting attention), "I'm sorry" (minor apology), and "Thank you" (when someone goes out of their way).',
-      'Leaving & Returning Home: Person leaving says いってきます ("I'll go and come back"); person staying replies いってらっしゃい. Upon returning, say ただいま ("I'm home"); others reply おかえりなさい ("Welcome back").',
+      'すみません (sumimasen) covers "Excuse me" (getting attention), "I\'m sorry" (minor apology), and "Thank you" (when someone goes out of their way).',
+      'Leaving & Returning Home: Person leaving says いってきます ("I\'ll go and come back"); person staying replies いってらっしゃい. Upon returning, say ただいま ("I\'m home"); others reply おかえりなさい ("Welcome back").',
       'Meals: Say いただきます before eating and ごちそうさまでした after finishing.',
       'First Meetings: Start with はじめまして ("How do you do?") and end your intro with よろしくおねがいします ("Nice to meet you / Please treat me well").',
     ],
@@ -63,7 +63,7 @@ export const CH1_TOPICS: GenkiTopicModule[] = [
       { kana: 'よろしくおねがいします', romaji: 'yoroshiku onegai shimasu', english: 'Nice to meet you' },
     ],
     inlineDrills: [
-      { id: 'c1t1-1', chapter: 'ch1', topicId: 'ch1-t1-greetings', mode: 'reading', prompt: 'Read & translate: いってきます', targetKana: 'いってきます', targetRomaji: 'ittekimasu', acceptableAnswers: ['i will go and come back', "i'm leaving", 'see you later'], explanation: 'Said when leaving home.', tags: ['greeting'] },
+      { id: 'c1t1-1', chapter: 'ch1', topicId: 'ch1-t1-greetings', mode: 'reading', prompt: 'Read & translate: いってきます', targetKana: 'いってきます', targetRomaji: 'ittekimasu', acceptableAnswers: ['i will go and come back', "i\'m leaving", 'see you later'], explanation: 'Said when leaving home.', tags: ['greeting'] },
       { id: 'c1t1-2', chapter: 'ch1', topicId: 'ch1-t1-greetings', mode: 'reading', prompt: 'Read & translate: いってらっしゃい', targetKana: 'いってらっしゃい', targetRomaji: 'itterasshai', acceptableAnswers: ['please go and come back', 'have a good day', 'take care'], explanation: 'Reply to someone leaving home.', tags: ['greeting'] },
       { id: 'c1t1-3', chapter: 'ch1', topicId: 'ch1-t1-greetings', mode: 'reading', prompt: 'Read & translate: おかえりなさい', targetKana: 'おかえりなさい', targetRomaji: 'okaerinasai', acceptableAnswers: ['welcome home', 'welcome back'], explanation: 'Reply when someone says ただいま.', tags: ['greeting'] },
       { id: 'c1t1-4', chapter: 'ch1', topicId: 'ch1-t1-greetings', mode: 'reading', prompt: 'Read & translate: ごちそうさまでした', targetKana: 'ごちそうさまでした', targetRomaji: 'gochisōsama deshita', acceptableAnswers: ['thank you for the meal', 'thanks for the food'], explanation: 'Said after finishing a meal.', tags: ['greeting'] },
@@ -158,7 +158,7 @@ export const CH1_TOPICS: GenkiTopicModule[] = [
     keyRules: [
       'Topic particle は is ALWAYS written with hiragana は (ha), pronounced "wa".',
       'Subject omission: Once it is clear you are talking about yourself or the listener, drop わたしは or あなたは (e.g., がくせいですか = "Are you a student?").',
-      'Honorific ～さん: Attach ～さん to other people's names (たけしさん). NEVER attach ～さん to your own name or your own family members when talking to outsiders.',
+      'Honorific ～さん: Attach ～さん to other people\'s names (たけしさん). NEVER attach ～さん to your own name or your own family members when talking to outsiders.',
       'Nationality = Country + じん (インドじん = Indian person). Language = Country + ご (にほんご = Japanese language). Note: English is えいご (NOT イギリスご).',
       'What = なん before です or counters (なんですか / なんねんせい / なんばん).',
       'Phone numbers: Read digit by digit, using の for the hyphen (e.g., 123-4567 → いちにいさんの よんごろくなな). Note: 2 (に) and 5 (ご) are often lengthened to にい and ごお when reading digits.',
@@ -166,7 +166,7 @@ export const CH1_TOPICS: GenkiTopicModule[] = [
     hindiParallel:
       'Word order matches Hindi ("मैं [X] छात्र [Y] हूँ [desu]"). Questions add か at the very end, like "...है ना?" or "...क्या?" at the end of a spoken Hindi sentence.',
     watchOut:
-      'Never use あなた ("you") when you know the person's name—use [Name]さん instead (e.g., メアリーさんは がくせいですか).',
+      'Never use あなた ("you") when you know the person\'s name—use [Name]さん instead (e.g., メアリーさんは がくせいですか).',
     examples: [
       { kana: 'わたしは インドじんです。', romaji: 'Watashi wa indojin desu.', english: 'I am Indian.' },
       { kana: 'メアリーさんは りゅうがくせいですか。', romaji: 'Mearī-san wa ryūgakusei desu ka.', english: 'Is Mary an international student?' },
@@ -190,7 +190,7 @@ export const CH1_TOPICS: GenkiTopicModule[] = [
       { kana: 'でんわばんごう', romaji: 'denwa bangō', english: 'telephone number' },
       { kana: '～ばん', romaji: '~ban', english: 'number ~' },
       { kana: 'はい', romaji: 'hai', english: 'yes' },
-      { kana: 'そうです', romaji: 'sō desu', english: "That's right" },
+      { kana: 'そうです', romaji: 'sō desu', english: "That\'s right" },
       { kana: 'そうですか', romaji: 'sō desu ka', english: 'I see / Is that so?' },
     ],
     inlineDrills: [
@@ -202,7 +202,7 @@ export const CH1_TOPICS: GenkiTopicModule[] = [
       { id: 'c1t3-6', chapter: 'ch1', topicId: 'ch1-t3-desu-ka', mode: 'writing', prompt: 'Write in Hiragana: "international student"', targetKana: 'りゅうがくせい', targetRomaji: 'ryūgakusei', acceptableAnswers: ['りゅうがくせい'], explanation: 'りゅう + がく + せい.', tags: ['writing'] },
       { id: 'c1t3-7', chapter: 'ch1', topicId: 'ch1-t3-desu-ka', mode: 'writing', prompt: 'Write in Hiragana: "telephone number"', targetKana: 'でんわばんごう', targetRomaji: 'denwa bangō', acceptableAnswers: ['でんわばんごう'], explanation: 'でんわ (telephone) + ばんごう (number).', tags: ['writing'] },
       { id: 'c1t3-8', chapter: 'ch1', topicId: 'ch1-t3-desu-ka', mode: 'translation', prompt: 'Translate to Japanese: "I am an Indian person."', targetKana: 'わたしはインドじんです', targetRomaji: 'Watashi wa indojin desu.', acceptableAnswers: ['わたしはインドじんです', 'わたしはインドじんです。', 'インドじんです'], explanation: 'インド + じん = Indian person.', tags: ['translation'] },
-      { id: 'c1t3-9', chapter: 'ch1', topicId: 'ch1-t3-desu-ka', mode: 'translation', prompt: 'Translate to Japanese: "Is Takeshi a student?"', targetKana: 'たけしさんはがくせいですか', targetRomaji: 'Takeshi-san wa gakusei desu ka.', acceptableAnswers: ['たけしさんはがくせいですか', 'たけしさんはがくせいですか。'], explanation: 'Don't forget ～さん on Takeshi!', tags: ['translation'] },
+      { id: 'c1t3-9', chapter: 'ch1', topicId: 'ch1-t3-desu-ka', mode: 'translation', prompt: 'Translate to Japanese: "Is Takeshi a student?"', targetKana: 'たけしさんはがくせいですか', targetRomaji: 'Takeshi-san wa gakusei desu ka.', acceptableAnswers: ['たけしさんはがくせいですか', 'たけしさんはがくせいですか。'], explanation: 'Don\'t forget ～さん on Takeshi!', tags: ['translation'] },
       { id: 'c1t3-10', chapter: 'ch1', topicId: 'ch1-t3-desu-ka', mode: 'translation', prompt: 'Translate to Japanese: "What is your name?"', targetKana: 'おなまえはなんですか', targetRomaji: 'Onamae wa nan desu ka.', acceptableAnswers: ['おなまえはなんですか', 'おなまえはなんですか。', 'なまえはなんですか', 'なまえはなんですか。'], explanation: 'おなまえ (polite) or なまえ + は + なんですか.', tags: ['translation'] },
     ],
   },
@@ -336,9 +336,9 @@ export const CH1_TOPICS: GenkiTopicModule[] = [
       { kana: 'ごぜん', romaji: 'gozen', english: 'A.M.' },
       { kana: 'ごご', romaji: 'gogo', english: 'P.M.' },
       { kana: '～はん', romaji: '~han', english: 'half past' },
-      { kana: 'よじ', romaji: 'yoji', english: '4 o'clock' },
-      { kana: 'しちじ', romaji: 'shichiji', english: '7 o'clock' },
-      { kana: 'くじ', romaji: 'kuji', english: '9 o'clock' },
+      { kana: 'よじ', romaji: 'yoji', english: '4 o\'clock' },
+      { kana: 'しちじ', romaji: 'shichiji', english: '7 o\'clock' },
+      { kana: 'くじ', romaji: 'kuji', english: '9 o\'clock' },
       { kana: 'いっぷん', romaji: 'ippun', english: '1 minute' },
       { kana: 'さんぷん', romaji: 'sanpun', english: '3 minutes' },
       { kana: 'よんぷん', romaji: 'yonpun', english: '4 minutes' },
