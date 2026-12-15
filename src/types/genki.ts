@@ -10,42 +10,62 @@ export interface JapaneseText {
   kana: string;       // Pure Hiragana / Katakana (no Kanji in Ch 1-2)
   romaji: string;     // Hidden until tapped
   english: string;
-  note?: string;      // e.g., "Particle は is read 'wa'", "Irregular: yoji, not yonji"
+  note?: string;
 }
 
-export interface GrammarPoint {
-  id: string;
-  chapter: GenkiChapterId;
-  day: number;
+export interface ReferenceRow {
+  label: string;
+  kana: string;
+  romaji: string;
+  isIrregular?: boolean;
+  note?: string;
+}
+
+export interface ReferenceTable {
   title: string;
-  pattern: string;
-  explanation: string;
-  hindiParallel?: string;
-  examples: JapaneseText[];
-  watchOut?: string;
+  columns: [string, string, string];
+  rows: ReferenceRow[];
+}
+
+export interface MiniDialogue {
+  title: string;
+  lines: {
+    speaker: string;
+    kana: string;
+    romaji: string;
+    english: string;
+  }[];
 }
 
 export interface GenkiDrillItem {
   id: string;
   chapter: GenkiChapterId;
-  day: number;
+  topicId: string;
   mode: QuestionMode;
   prompt: string;
   promptSubtext?: string;
   targetKana: string;
   targetRomaji: string;
-  acceptableAnswers: string[]; // Kana or English equivalents for auto-grading
-  choices?: string[];          // For grammar_choice / multiple choice
+  acceptableAnswers: string[];
+  choices?: string[];
   explanation: string;
-  tags: ('greeting' | 'number' | 'time' | 'age' | 'grammar' | 'vocab' | 'katakana' | 'hiragana' | 'reading' | 'writing')[];
+  tags: string[];
 }
 
-export interface GenkiDayModule {
-  day: number;
+export interface GenkiTopicModule {
+  id: string;
   chapter: GenkiChapterId;
+  order: number;
   title: string;
-  focusSummary: string;
-  grammarPoints: GrammarPoint[];
+  subtitle: string;
+  pattern: string;
+  explanation: string;
+  keyRules: string[];
+  hindiParallel?: string;
+  watchOut?: string;
+  referenceTables?: ReferenceTable[];
+  examples: JapaneseText[];
   vocabList: JapaneseText[];
-  drillIds: string[];
+  miniDialogue?: MiniDialogue;
+  inlineDrills: GenkiDrillItem[]; // 10-12 immediate drills right after reading this topic
 }

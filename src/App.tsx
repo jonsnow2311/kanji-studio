@@ -80,7 +80,6 @@ export default function App() {
 
   const activeTrack = state.settings.activeTrack;
   const allDueCards = useMemo(() => getDueCards(state), [state]);
-  const trackDueCards = useMemo(() => getDueCards(state, activeTrack), [state, activeTrack]);
   const newCardsToday = useMemo(
     () => getNewCardsForToday(state, activeTrack),
     [state, activeTrack]
@@ -147,7 +146,6 @@ export default function App() {
       };
     });
 
-    // If rated "again", re-insert 2 cards later in the active session for immediate reinforcement
     const remaining = reviewQueue.slice(1);
     if (rating === 'again') {
       const insertAt = Math.min(2, remaining.length);
@@ -188,7 +186,6 @@ export default function App() {
     if (!current) return;
     const today = getTodayStr();
 
-    // Schedule first Anki test for tomorrow (interval = 1)
     const initialCard = computeNextSRS(undefined, current.id, current.track, 'good');
 
     setState((prev) => {
@@ -288,6 +285,17 @@ export default function App() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
+              onClick={() => setScreen(screen === 'genki' ? 'home' : 'genki')}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                screen === 'genki'
+                  ? 'border-emerald-700 bg-emerald-700 text-white shadow-xs'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Genki Ch 1–2</span>
+            </button>
+            <button
               onClick={() => setScreen(screen === 'randomizer' ? 'home' : 'randomizer')}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
                 screen === 'randomizer'
@@ -313,17 +321,6 @@ export default function App() {
               <Settings className="h-4 w-4" />
               <span className="hidden sm:inline">Rules & Backup</span>
             </button>
-            <button
-  onClick={() => setScreen(screen === 'genki' ? 'home' : 'genki')}
-  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
-    screen === 'genki'
-      ? 'border-emerald-700 bg-emerald-700 text-white shadow-xs'
-      : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-  }`}
->
-  <BookOpen className="h-3.5 w-3.5" />
-  <span>Genki Ch 1–2</span>
-</button>
           </div>
         </div>
       </header>
@@ -333,7 +330,6 @@ export default function App() {
         {/* ==================== 1. HOME DASHBOARD ==================== */}
         {screen === 'home' && (
           <div className="space-y-6">
-            {/* Daily 2-Phase Gate Banner */}
             <section className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm">
               <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                 <div>
@@ -353,7 +349,6 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  {/* Phase 1 Button */}
                   <button
                     onClick={() => startPhase1Test()}
                     disabled={allDueCards.length === 0}
@@ -376,7 +371,6 @@ export default function App() {
                     )}
                   </button>
 
-                  {/* Phase 2 Button */}
                   <button
                     onClick={() => startPhase2Learn(activeTrack)}
                     disabled={isPhase2Locked || newCardsToday.length === 0}
@@ -449,7 +443,6 @@ export default function App() {
 
                     <p className="mt-2 text-xs leading-relaxed text-stone-500">{meta.subtitle}</p>
 
-                    {/* Progress Bar */}
                     <div className="mt-4">
                       <div className="flex justify-between text-xs font-medium text-stone-600 mb-1.5">
                         <span>
@@ -597,7 +590,6 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm md:grid-cols-2">
-              {/* Left Prompt */}
               <div className="flex flex-col justify-between space-y-5">
                 <div>
                   <div className="flex items-center gap-2">
@@ -670,7 +662,6 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Anki 4-button rating */}
                     <div>
                       <div className="mb-2 text-xs font-semibold text-stone-500">
                         How well did you recall & write it?
@@ -710,7 +701,6 @@ export default function App() {
                 )}
               </div>
 
-              {/* Right Writing Canvas (Ghost hidden until revealed!) */}
               <div>
                 <DrawingCanvas
                   ghostChar={reviewQueue[0].char}
@@ -764,7 +754,6 @@ export default function App() {
               const current = learnBatch[learnIdx];
               return (
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                  {/* Left: Character Info + Practice Canvas */}
                   <div className="space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm lg:col-span-7">
                     <div className="flex items-start justify-between border-b border-stone-100 pb-4">
                       <div className="flex items-center gap-4">
@@ -839,7 +828,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Right: Extras (Dakuten, Handakuten, Small, Long & Related Words) */}
                   <div className="space-y-4 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm lg:col-span-5">
                     <div className="flex items-center gap-2 border-b border-stone-100 pb-3">
                       <BookOpen className="h-4 w-4 text-rose-600" />
@@ -848,7 +836,6 @@ export default function App() {
                       </h3>
                     </div>
 
-                    {/* Dakuten / Handakuten / Small / Long Cards */}
                     <div className="space-y-3">
                       {current.extras.map((ext, idx) => (
                         <div
@@ -887,7 +874,6 @@ export default function App() {
                       ))}
                     </div>
 
-                    {/* Related Words */}
                     <div className="pt-2">
                       <div className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">
                         Related Vocabulary (Tap to Hear)
@@ -927,9 +913,10 @@ export default function App() {
           <RandomizerPractice onBack={() => setScreen('home')} />
         )}
 
+        {/* ==================== 3.8 GENKI I CH 1-2 STUDIO ==================== */}
         {screen === 'genki' && (
-  <GenkiStudio onBackToDashboard={() => setScreen('home')} />
-)}
+          <GenkiStudio onBackToDashboard={() => setScreen('home')} />
+        )}
 
         {/* ==================== 4. RULES & BACKUP SETTINGS ==================== */}
         {screen === 'settings' && (
@@ -1041,7 +1028,6 @@ export default function App() {
               </label>
             </div>
 
-            {/* Backup & Restore */}
             <div className="border-t border-stone-100 pt-5 space-y-3">
               <div className="text-xs font-bold uppercase tracking-wider text-stone-500">
                 iPad Local Storage Backup

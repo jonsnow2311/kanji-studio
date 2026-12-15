@@ -3,26 +3,30 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronLeft,
+  ChevronRight,
   Eye,
   EyeOff,
   FileText,
+  Layers,
+  ListChecks,
   Shuffle,
   Volume2,
 } from 'lucide-react';
 import {
   GenkiChapterId,
   GenkiDrillItem,
+  GenkiTopicModule,
   JapaneseText,
+  ReferenceTable,
 } from '../types/genki';
 import {
+  GENKI_ALL_DRILLS,
   GENKI_CHAPTER_TESTS,
-  GENKI_DAYS,
-  GENKI_DRILLS,
+  GENKI_TOPICS,
 } from '../data/genkiCh1Ch2';
 import { speakJapanese } from '../utils/srs';
 import { DrawingCanvas } from './DrawingCanvas';
 
-// Tap-to-Reveal Romaji + Audio Card
 const KanaWithSpoilerRomaji: React.FC<{
   item: JapaneseText;
   large?: boolean;
@@ -91,20 +95,97 @@ const KanaWithSpoilerRomaji: React.FC<{
   );
 };
 
+const SpoilerReferenceTable: React.FC<{ table: ReferenceTable }> = ({
+  table,
+}) => {
+  const [revealedRows, setRevealedRows] = useState<Record<number, boolean>>({});
+
+  const toggleRow = (idx: number) => {
+    setRevealedRows((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+      <div className="border-b border-stone-200 bg-stone-100/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-stone-700">
+        {table.title} (Tap any row for Romaji)
+      </div>
+      <div className="divide-y divide-stone-100">
+        {table.rows.map((row, idx) => {
+          const isOpen = !!revealedRows[idx];
+          return (
+            <div
+              key={idx}
+              onClick={() => toggleRow(idx)}
+              className={`flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-sm transition hover:bg-stone-50 ${
+                row.isIrregular ? 'bg-amber-50/40' : ''
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="min-w-[85px] font-bold text-stone-800">
+                  {row.label}
+                </span>
+                <span className="font-jp text-base font-bold text-stone-900">
+                  {row.kana}
+                </span>
+                {row.isIrregular && (
+                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                    Irregular
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span
+                  className={`rounded px-2 py-0.5 font-mono text-xs ${
+                    isOpen
+                      ? 'bg-indigo-100 font-semibold text-indigo-800'
+                      : 'bg-stone-200 text-transparent blur-[3px]'
+                  }`}
+                >
+                  {row.romaji}
+                </span>
+                {row.note && (
+                  <span className="hidden text-xs text-stone-500 sm:inline">
+                    {row.note}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    speakJapanese(row.kana);
+                  }}
+                  className="rounded-full border border-stone-200 bg-white p-1 text-stone-600 hover:bg-stone-100"
+                >
+                  <Volume2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
 type ActiveView =
-  | { type: 'path' }
-  | { type: 'day_lesson'; day: number }
+  | { type: 'hub' }
+  | { type: 'handbook' }
+  | { type: 'topic_study'; topicId: string }
   | {
       type: 'drill_session';
       title: string;
       items: GenkiDrillItem[];
       isTest: boolean;
+      nextTopicId?: string;
+      completedTopicId?: string;
     };
 
 export const GenkiStudio: React.FC<{
   onBackToDashboard?: () => void;
 }> = ({ onBackToDashboard }) => {
-  const [view, setView] = useState<ActiveView>({ type: 'path' });
+  const [view, setView] = useState<ActiveView>({ type: 'hub' });
+  const [chapterFilter, setChapterFilter] = useState<'all' | GenkiChapterId>('all');
   const [queue, setQueue] = useState<GenkiDrillItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswer, setUserAnswer] = useState('');
@@ -115,8 +196,9 @@ export const GenkiStudio: React.FC<{
     message: string;
   } | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
-  const [completedDays, setCompletedDays] = useState<number[]>(() => {
-    const saved = localStorage.getItem('genki_completed_days');
+
+  const [completedTopics, setCompletedTopics] = useState<string[]>(() => {
+    const saved = localStorage.getItem('genki_completed_topics');
     return saved ? JSON.parse(saved) : [];
   });
 
@@ -124,7 +206,9 @@ export const GenkiStudio: React.FC<{
     title: string,
     rawItems: GenkiDrillItem[],
     isTest: boolean,
-    shuffle = true
+    shuffle = true,
+    nextTopicId?: string,
+    completedTopicId?: string
   ) => {
     const items = shuffle
       ? [...rawItems].sort(() => Math.random() - 0.5)
@@ -136,14 +220,21 @@ export const GenkiStudio: React.FC<{
     setShowCanvasGuide(false);
     setFeedback(null);
     setScore({ correct: 0, total: items.length });
-    setView({ type: 'drill_session', title, items, isTest });
+    setView({
+      type: 'drill_session',
+      title,
+      items,
+      isTest,
+      nextTopicId,
+      completedTopicId,
+    });
   };
 
   const startChapterRandomizer = (
     chapter: GenkiChapterId | 'all',
     modeFilter?: 'reading' | 'writing' | 'all'
   ) => {
-    let pool = GENKI_DRILLS.filter((d) =>
+    let pool = GENKI_ALL_DRILLS.filter((d) =>
       chapter === 'all' ? true : d.chapter === chapter
     );
     if (modeFilter && modeFilter !== 'all') {
@@ -192,7 +283,6 @@ export const GenkiStudio: React.FC<{
         correct: false,
         message: `Expected: ${currentDrill.targetKana} (${currentDrill.acceptableAnswers[0]}). ${currentDrill.explanation}`,
       });
-      // Re-queue missed items 2 slots later in practice mode
       if (view.type === 'drill_session' && !view.isTest) {
         setQueue((prev) => {
           const next = [...prev];
@@ -212,27 +302,43 @@ export const GenkiStudio: React.FC<{
     if (currentIndex + 1 < queue.length) {
       setCurrentIndex((i) => i + 1);
     } else {
-      alert(
-        `Session Complete! Score: ${score.correct} / ${
-          view.type === 'drill_session' && view.isTest ? score.total : queue.length
-        }`
-      );
-      setView({ type: 'path' });
+      if (view.type === 'drill_session' && view.completedTopicId) {
+        const updated = Array.from(
+          new Set([...completedTopics, view.completedTopicId])
+        );
+        setCompletedTopics(updated);
+        localStorage.setItem('genki_completed_topics', JSON.stringify(updated));
+      }
+
+      if (view.type === 'drill_session' && view.nextTopicId) {
+        setView({ type: 'topic_study', topicId: view.nextTopicId });
+      } else {
+        alert(
+          `Session Complete! Score: ${score.correct} / ${
+            view.type === 'drill_session' && view.isTest
+              ? score.total
+              : queue.length
+          }`
+        );
+        setView({ type: 'hub' });
+      }
     }
   };
 
-  const markDayComplete = (day: number) => {
-    const updated = Array.from(new Set([...completedDays, day]));
-    setCompletedDays(updated);
-    localStorage.setItem('genki_completed_days', JSON.stringify(updated));
-  };
-
-  const selectedDayModule = useMemo(
+  const activeTopic: GenkiTopicModule | undefined = useMemo(
     () =>
-      view.type === 'day_lesson'
-        ? GENKI_DAYS.find((d) => d.day === view.day)
+      view.type === 'topic_study'
+        ? GENKI_TOPICS.find((t) => t.id === view.topicId)
         : undefined,
     [view]
+  );
+
+  const visibleTopics = useMemo(
+    () =>
+      GENKI_TOPICS.filter((t) =>
+        chapterFilter === 'all' ? true : t.chapter === chapterFilter
+      ),
+    [chapterFilter]
   );
 
   return (
@@ -240,13 +346,13 @@ export const GenkiStudio: React.FC<{
       {/* Sub-Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          {view.type !== 'path' ? (
+          {view.type !== 'hub' ? (
             <button
-              onClick={() => setView({ type: 'path' })}
+              onClick={() => setView({ type: 'hub' })}
               className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50"
             >
               <ChevronLeft className="h-4 w-4" />
-              Genki Roadmap
+              All Topics
             </button>
           ) : (
             onBackToDashboard && (
@@ -261,31 +367,126 @@ export const GenkiStudio: React.FC<{
           )}
           <div>
             <h1 className="text-xl font-bold text-stone-900">
-              Genki I Path: Chapters 1 & 2
+              Genki I Studio: Chapters 1 & 2 (Self-Paced, No Locks)
             </h1>
             <p className="text-xs text-stone-500">
-              Zero-Kanji Kana Mastery • Tap any Japanese card to reveal Romaji
+              Pick any topic → Read complete rule & tables → Immediately drill 10+ questions
             </p>
           </div>
         </div>
 
-        {view.type === 'path' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() =>
+              setView(
+                view.type === 'handbook' ? { type: 'hub' } : { type: 'handbook' }
+              )
+            }
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+              view.type === 'handbook'
+                ? 'border-stone-900 bg-stone-900 text-white'
+                : 'border-stone-300 bg-white text-stone-800 hover:bg-stone-100'
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            All-in-One Reference Handbook
+          </button>
+
           <button
             onClick={() => startChapterRandomizer('all', 'all')}
             className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100"
           >
             <Shuffle className="h-3.5 w-3.5" />
-            Grand Mixed Randomizer (Ch 1 + 2)
+            Grand Mixed Randomizer
           </button>
-        )}
+        </div>
       </div>
 
-      {/* VIEW 1: 7-DAY ROADMAP + QUICK RANDOMIZERS + CHAPTER EXAMS */}
-      {view.type === 'path' && (
+      {/* VIEW 0: ALL-IN-ONE REFERENCE HANDBOOK */}
+      {view.type === 'handbook' && (
         <div className="space-y-6">
-          {/* Chapter 1 & Chapter 2 Quick Practice / Exam Hubs */}
+          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+            <h2 className="text-2xl font-bold text-stone-900">
+              Complete Genki I (Chapters 1 & 2) Reference Handbook
+            </h2>
+            <p className="mt-1 text-sm text-stone-600">
+              Every rule, counting table, time/age exception, Katakana convention, and dialogue in one place for fast revision.
+            </p>
+          </div>
+
+          {GENKI_TOPICS.map((topic) => (
+            <div
+              key={topic.id}
+              className="space-y-4 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+                <div>
+                  <span className="text-xs font-bold uppercase text-stone-500">
+                    {topic.chapter === 'ch1' ? 'Chapter 1' : 'Chapter 2'}
+                  </span>
+                  <h3 className="text-lg font-bold text-stone-900">
+                    {topic.title}
+                  </h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-lg bg-stone-100 px-3 py-1 font-mono text-xs font-bold text-stone-800">
+                    {topic.pattern}
+                  </span>
+                  <button
+                    onClick={() =>
+                      startSession(
+                        `Drill: ${topic.title}`,
+                        topic.inlineDrills,
+                        false,
+                        true
+                      )
+                    }
+                    className="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700"
+                  >
+                    Drill ({topic.inlineDrills.length} Qs)
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-sm text-stone-700">{topic.explanation}</p>
+
+              <ul className="list-disc space-y-1 pl-5 text-sm text-stone-800">
+                {topic.keyRules.map((r, i) => (
+                  <li key={i}>{r}</li>
+                ))}
+              </ul>
+
+              {topic.hindiParallel && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950">
+                  <strong>Hindi Bridge:</strong> {topic.hindiParallel}
+                </div>
+              )}
+
+              {topic.watchOut && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-900">
+                  <strong>Trap to Avoid:</strong> {topic.watchOut}
+                </div>
+              )}
+
+              {topic.referenceTables?.map((tbl, idx) => (
+                <SpoilerReferenceTable key={idx} table={tbl} />
+              ))}
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {topic.examples.map((ex, idx) => (
+                  <KanaWithSpoilerRomaji key={idx} item={ex} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* VIEW 1: UNLOCKED TOPIC HUB + CHAPTER RANDOMIZERS & EXAMS */}
+      {view.type === 'hub' && (
+        <div className="space-y-6">
+          {/* Chapter 1 & Chapter 2 Revision & Extensive Exam Cards */}
           <div className="grid gap-5 md:grid-cols-2">
-            {/* Chapter 1 Card */}
             <div className="space-y-3.5 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-stone-900">
@@ -320,11 +521,10 @@ export const GenkiStudio: React.FC<{
                 className="flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-900 py-3 text-xs font-bold text-white hover:bg-stone-800"
               >
                 <FileText className="h-4 w-4" />
-                Chapter 1 Extensive Test (25 Questions)
+                Chapter 1 Extensive Test (20 Questions)
               </button>
             </div>
 
-            {/* Chapter 2 Card */}
             <div className="space-y-3.5 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-stone-900">
@@ -359,66 +559,79 @@ export const GenkiStudio: React.FC<{
                 className="flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-900 py-3 text-xs font-bold text-white hover:bg-stone-800"
               >
                 <FileText className="h-4 w-4" />
-                Chapter 2 Extensive Test (25 Questions)
+                Chapter 2 Extensive Test (20 Questions)
               </button>
             </div>
           </div>
 
-          {/* 7-Day Step-by-Step Cards */}
+          {/* Filter Pills */}
+          <div className="flex items-center justify-between">
+            <div className="flex gap-2">
+              {(['all', 'ch1', 'ch2'] as const).map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setChapterFilter(f)}
+                  className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+                    chapterFilter === f
+                      ? 'bg-stone-900 text-white'
+                      : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+                  }`}
+                >
+                  {f === 'all'
+                    ? 'All 9 Topics (Ch 1 & 2)'
+                    : f === 'ch1'
+                    ? 'Chapter 1 Topics'
+                    : 'Chapter 2 Topics'}
+                </button>
+              ))}
+            </div>
+            <span className="text-xs font-semibold text-stone-500">
+              {completedTopics.length} / {GENKI_TOPICS.length} Topics Drilled
+            </span>
+          </div>
+
+          {/* Open Topic List (Zero Locks — Jump to Any Topic Anytime) */}
           <div className="space-y-3">
-            {GENKI_DAYS.map((dayMod) => {
-              const done = completedDays.includes(dayMod.day);
+            {visibleTopics.map((topic) => {
+              const isDone = completedTopics.includes(topic.id);
               return (
                 <div
-                  key={dayMod.day}
+                  key={topic.id}
                   className="flex flex-col justify-between gap-4 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
                 >
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-lg bg-stone-900 px-2.5 py-0.5 text-xs font-bold text-white">
-                        DAY {dayMod.day}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-lg px-2.5 py-0.5 text-xs font-bold ${
+                          topic.chapter === 'ch1'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-indigo-100 text-indigo-800'
+                        }`}
+                      >
+                        {topic.chapter === 'ch1' ? 'Chapter 1' : 'Chapter 2'}
                       </span>
-                      <span className="text-xs font-semibold uppercase text-stone-500">
-                        {dayMod.chapter === 'ch1' ? 'Chapter 1' : 'Chapter 2'}
-                      </span>
-                      {done && (
+                      {isDone && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                          <CheckCircle2 className="h-3 w-3" /> Completed
+                          <CheckCircle2 className="h-3 w-3" /> Drilled
                         </span>
                       )}
                     </div>
                     <h3 className="mt-1.5 text-base font-bold text-stone-900">
-                      {dayMod.title}
+                      {topic.title}
                     </h3>
                     <p className="mt-0.5 text-xs text-stone-500">
-                      {dayMod.focusSummary}
+                      {topic.subtitle}
                     </p>
                   </div>
 
                   <div className="flex shrink-0 gap-2">
                     <button
                       onClick={() =>
-                        setView({ type: 'day_lesson', day: dayMod.day })
+                        setView({ type: 'topic_study', topicId: topic.id })
                       }
-                      className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs font-bold text-stone-800 hover:bg-stone-100"
-                    >
-                      1. Learn Rules
-                    </button>
-                    <button
-                      onClick={() => {
-                        const dayDrills = GENKI_DRILLS.filter((d) =>
-                          dayMod.drillIds.includes(d.id)
-                        );
-                        startSession(
-                          `Day ${dayMod.day} Mixed & Repeated Drills`,
-                          dayDrills,
-                          false,
-                          true
-                        );
-                      }}
                       className="rounded-xl bg-stone-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-stone-800"
                     >
-                      2. Practice ({dayMod.drillIds.length} Qs)
+                      Read & Drill ({topic.inlineDrills.length} Qs) →
                     </button>
                   </div>
                 </div>
@@ -428,99 +641,165 @@ export const GenkiStudio: React.FC<{
         </div>
       )}
 
-      {/* VIEW 2: DAY LESSON (GRAMMAR + HINDI PARALLELS + VOCAB CARDS) */}
-      {view.type === 'day_lesson' && selectedDayModule && (
+      {/* VIEW 2: SINGLE TOPIC COMPLETE GUIDE + IMMEDIATE 10-12 DRILLS */}
+      {view.type === 'topic_study' && activeTopic && (
         <div className="space-y-6">
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
-            <span className="rounded-lg bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-700">
-              DAY {selectedDayModule.day} •{' '}
-              {selectedDayModule.chapter === 'ch1' ? 'Chapter 1' : 'Chapter 2'}
-            </span>
-            <h2 className="mt-2 text-2xl font-bold text-stone-900">
-              {selectedDayModule.title}
-            </h2>
-            <p className="mt-1 text-sm text-stone-600">
-              {selectedDayModule.focusSummary}
-            </p>
-          </div>
+          {(() => {
+            const topicIndex = GENKI_TOPICS.findIndex(
+              (t) => t.id === activeTopic.id
+            );
+            const nextTopic =
+              topicIndex >= 0 && topicIndex + 1 < GENKI_TOPICS.length
+                ? GENKI_TOPICS[topicIndex + 1]
+                : undefined;
 
-          {/* Grammar Explanations */}
-          <div className="space-y-4">
-            <h3 className="flex items-center gap-2 text-base font-bold text-stone-900">
-              <BookOpen className="h-4 w-4 text-rose-600" />
-              Core Grammar & Rules
-            </h3>
-            {selectedDayModule.grammarPoints.map((gp) => (
-              <div
-                key={gp.id}
-                className="space-y-3.5 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-base font-bold text-stone-900">
-                    {gp.title}
-                  </h4>
-                  <span className="rounded-lg bg-stone-100 px-3 py-1 font-mono text-xs font-bold text-stone-800">
-                    {gp.pattern}
+            return (
+              <div className="space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-4">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
+                      {activeTopic.chapter === 'ch1' ? 'Chapter 1' : 'Chapter 2'}
+                    </span>
+                    <h2 className="mt-0.5 text-2xl font-bold text-stone-900">
+                      {activeTopic.title}
+                    </h2>
+                  </div>
+                  <span className="rounded-xl bg-stone-100 px-3.5 py-1.5 font-mono text-xs font-bold text-stone-800">
+                    {activeTopic.pattern}
                   </span>
                 </div>
+
                 <p className="text-sm leading-relaxed text-stone-700">
-                  {gp.explanation}
+                  {activeTopic.explanation}
                 </p>
-                {gp.hindiParallel && (
-                  <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-950">
-                    <strong>Hindi Bridge:</strong> {gp.hindiParallel}
+
+                {/* Complete Rules */}
+                <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4">
+                  <div className="mb-2 text-xs font-bold uppercase tracking-wider text-stone-600">
+                    Complete Textbook Rules:
                   </div>
-                )}
-                {gp.watchOut && (
-                  <div className="rounded-2xl border border-rose-200 bg-rose-50/80 p-3 text-xs text-rose-900">
-                    <strong>Trap to Avoid:</strong> {gp.watchOut}
-                  </div>
-                )}
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {gp.examples.map((ex, i) => (
-                    <KanaWithSpoilerRomaji key={i} item={ex} />
-                  ))}
+                  <ul className="list-disc space-y-1.5 pl-5 text-sm text-stone-800">
+                    {activeTopic.keyRules.map((rule, rIdx) => (
+                      <li key={rIdx}>{rule}</li>
+                    ))}
+                  </ul>
                 </div>
+
+                {activeTopic.hindiParallel && (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950">
+                    <strong>Hindi Syntax Bridge:</strong>{' '}
+                    {activeTopic.hindiParallel}
+                  </div>
+                )}
+
+                {activeTopic.watchOut && (
+                  <div className="rounded-2xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs text-rose-900">
+                    <strong>Trap to Avoid:</strong> {activeTopic.watchOut}
+                  </div>
+                )}
+
+                {/* Reference Tables */}
+                {activeTopic.referenceTables?.map((tbl, tIdx) => (
+                  <SpoilerReferenceTable key={tIdx} table={tbl} />
+                ))}
+
+                {/* Examples */}
+                <div>
+                  <div className="mb-2 text-xs font-bold uppercase tracking-wider text-stone-500">
+                    Examples (Tap to Reveal Romaji)
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {activeTopic.examples.map((ex, i) => (
+                      <KanaWithSpoilerRomaji key={i} item={ex} />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Mini-Dialogue */}
+                {activeTopic.miniDialogue && (
+                  <div className="space-y-2.5 rounded-2xl border border-stone-200 bg-stone-50 p-4">
+                    <div className="text-xs font-bold uppercase tracking-wider text-stone-600">
+                      Mini-Dialogue: {activeTopic.miniDialogue.title}
+                    </div>
+                    <div className="space-y-2">
+                      {activeTopic.miniDialogue.lines.map((line, lIdx) => (
+                        <div
+                          key={lIdx}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-100 bg-white p-2.5"
+                        >
+                          <div>
+                            <span className="mr-2 text-xs font-bold text-indigo-700">
+                              {line.speaker}:
+                            </span>
+                            <span className="font-jp text-sm font-bold text-stone-900">
+                              {line.kana}
+                            </span>
+                            <div className="text-xs text-stone-500">
+                              {line.english}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => speakJapanese(line.kana)}
+                            className="rounded-full border border-stone-200 p-1.5 text-stone-600 hover:bg-stone-100"
+                          >
+                            <Volume2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* IMMEDIATE DRILL BUTTON */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
+                  <button
+                    onClick={() =>
+                      startSession(
+                        `Drill: ${activeTopic.title}`,
+                        activeTopic.inlineDrills,
+                        false,
+                        true,
+                        nextTopic?.id,
+                        activeTopic.id
+                      )
+                    }
+                    className="inline-flex items-center gap-2 rounded-2xl bg-rose-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-rose-700 active:scale-95"
+                  >
+                    <ListChecks className="h-4 w-4" />
+                    Practice These {activeTopic.inlineDrills.length} Questions Now →
+                  </button>
+
+                  {nextTopic && (
+                    <button
+                      onClick={() =>
+                        setView({ type: 'topic_study', topicId: nextTopic.id })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-2xl border border-stone-300 bg-white px-4 py-3 text-xs font-bold text-stone-800 hover:bg-stone-50"
+                    >
+                      Jump to Next Topic
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Vocabulary for this topic */}
+                {activeTopic.vocabList.length > 0 && (
+                  <div className="space-y-3 border-t border-stone-100 pt-4">
+                    <h3 className="flex items-center gap-2 text-sm font-bold text-stone-900">
+                      <BookOpen className="h-4 w-4 text-emerald-700" />
+                      Topic Vocabulary (Tap Card to Reveal Romaji)
+                    </h3>
+                    <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+                      {activeTopic.vocabList.map((v, idx) => (
+                        <KanaWithSpoilerRomaji key={idx} item={v} />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
-
-          {/* Vocabulary & Expressions */}
-          <div className="space-y-3 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm">
-            <h3 className="text-base font-bold text-stone-900">
-              Day {selectedDayModule.day} Vocabulary (Tap Card to Reveal Romaji)
-            </h3>
-            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-              {selectedDayModule.vocabList.map((v, idx) => (
-                <KanaWithSpoilerRomaji key={idx} item={v} />
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
-            <button
-              onClick={() => markDayComplete(selectedDayModule.day)}
-              className="rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
-            >
-              Mark Day {selectedDayModule.day} Complete
-            </button>
-            <button
-              onClick={() => {
-                const dayDrills = GENKI_DRILLS.filter((d) =>
-                  selectedDayModule.drillIds.includes(d.id)
-                );
-                startSession(
-                  `Day ${selectedDayModule.day} Drills`,
-                  dayDrills,
-                  false,
-                  true
-                );
-              }}
-              className="rounded-2xl bg-stone-900 px-6 py-3 text-xs font-bold text-white hover:bg-stone-800"
-            >
-              Start Day {selectedDayModule.day} Drills →
-            </button>
-          </div>
+            );
+          })()}
         </div>
       )}
 
@@ -533,7 +812,6 @@ export const GenkiStudio: React.FC<{
               : 'max-w-3xl grid-cols-1'
           }`}
         >
-          {/* Left Question & Answer Column */}
           <div className="flex flex-col justify-between space-y-5">
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs">
@@ -550,7 +828,7 @@ export const GenkiStudio: React.FC<{
                   {currentDrill.mode === 'reading' && 'Reading Drill'}
                   {currentDrill.mode === 'writing' && 'Writing & Typing Drill'}
                   {currentDrill.mode === 'grammar_choice' && 'Grammar Pattern'}
-                  {currentDrill.mode === 'translation' && 'Mixed Translation'}
+                  {currentDrill.mode === 'translation' && 'Translation Drill'}
                 </span>
               </div>
 
@@ -564,7 +842,6 @@ export const GenkiStudio: React.FC<{
                 </div>
               )}
 
-              {/* Tap-to-reveal Romaji Spoiler + Audio */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <button
                   type="button"
@@ -596,7 +873,6 @@ export const GenkiStudio: React.FC<{
               </div>
             </div>
 
-            {/* Multiple Choice or Text Input */}
             <div className="space-y-4">
               {currentDrill.choices ? (
                 <div className="grid gap-2.5 sm:grid-cols-2">
@@ -644,7 +920,6 @@ export const GenkiStudio: React.FC<{
                 </form>
               )}
 
-              {/* Feedback Banner */}
               {feedback && (
                 <div
                   className={`rounded-2xl border p-4 text-sm ${
@@ -658,14 +933,17 @@ export const GenkiStudio: React.FC<{
                     onClick={handleNext}
                     className="mt-3 rounded-xl bg-stone-900 px-4 py-2 text-xs font-bold text-white hover:bg-stone-800"
                   >
-                    Next Question →
+                    {currentIndex + 1 < queue.length
+                      ? 'Next Question →'
+                      : view.nextTopicId
+                      ? 'Finish & Go to Next Topic →'
+                      : 'Finish Session →'}
                   </button>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Right Handwriting Canvas on Writing Drills */}
           {currentDrill.mode === 'writing' && (
             <div>
               <DrawingCanvas
